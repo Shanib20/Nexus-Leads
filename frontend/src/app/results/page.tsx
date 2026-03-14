@@ -180,11 +180,11 @@ export default function ResultsPage() {
                         <table className="w-full text-left border-collapse">
                             <thead>
                                 <tr className="border-b border-slate-100 dark:border-white/[0.05]">
-                                    <th className="py-4 pr-6 text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-[0.1em]">Target Name</th>
-                                    <th className="py-4 px-6 text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-[0.1em]">Started At</th>
-                                    <th className="py-4 px-6 text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-[0.1em]">Status</th>
-                                    <th className="py-4 px-6 text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-[0.1em]">Items Found</th>
-                                    <th className="py-4 pl-6 text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-[0.1em] text-right">Action</th>
+                                    <th className="py-4 pr-6 text-[10px] sm:text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-[0.1em]">Target Name</th>
+                                    <th className="hidden md:table-cell py-4 px-6 text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-[0.1em]">Started At</th>
+                                    <th className="py-4 px-2 sm:px-6 text-[10px] sm:text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-[0.1em]">Status</th>
+                                    <th className="hidden sm:table-cell py-4 px-6 text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-[0.1em]">Items Found</th>
+                                    <th className="py-4 pl-6 text-[10px] sm:text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-[0.1em] text-right">Action</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100 dark:divide-white/[0.03]">
@@ -194,20 +194,20 @@ export default function ResultsPage() {
                                     history.map(job => (
                                         <tr key={job.id} className="group transition-colors hover:bg-slate-50 dark:hover:bg-white/[0.02] cursor-pointer" onClick={() => handleSelectJob(job)}>
                                             <td className="py-6 pr-6">
-                                                <span className="text-sm font-medium dark:text-slate-200 uppercase tracking-tighter">{job.term}</span>
+                                                <span className="text-[10px] sm:text-sm font-medium dark:text-slate-200 uppercase tracking-tighter">{job.term}</span>
                                             </td>
-                                            <td className="py-6 px-6 text-xs font-mono text-slate-500 dark:text-slate-500 uppercase">{new Date(job.startedAt).toLocaleString()}</td>
-                                            <td className="py-6 px-6">
-                                                <span className={`inline-flex items-center text-[10px] font-bold tracking-wider uppercase ${job.status === 'COMPLETED' ? 'text-emerald-500' : job.status === 'RUNNING' ? 'text-primary' : 'text-red-500'}`}>
+                                            <td className="hidden md:table-cell py-6 px-6 text-xs font-mono text-slate-500 dark:text-slate-500 uppercase">{new Date(job.startedAt).toLocaleString()}</td>
+                                            <td className="py-6 px-2 sm:px-6">
+                                                <span className={`inline-flex items-center text-[9px] sm:text-[10px] font-bold tracking-wider uppercase ${job.status === 'COMPLETED' ? 'text-emerald-500' : job.status === 'RUNNING' ? 'text-primary' : 'text-red-500'}`}>
                                                     <span className={`size-1 rounded-full mr-2 ${job.status === 'COMPLETED' ? 'bg-emerald-500' : job.status === 'RUNNING' ? 'bg-primary animate-pulse' : 'bg-red-500'}`}></span>
                                                     {job.status}
                                                 </span>
                                             </td>
-                                            <td className="py-6 px-6 font-mono text-xs dark:text-slate-400">{job.itemCount || 0}</td>
+                                            <td className="hidden sm:table-cell py-6 px-6 font-mono text-xs dark:text-slate-400">{job.itemCount || 0}</td>
                                             <td className="py-6 pl-6 text-right" onClick={e => e.stopPropagation()}>
-                                                <div className="flex items-center justify-end gap-6">
-                                                    <button onClick={() => handleSelectJob(job)} className="text-xs font-bold uppercase tracking-widest text-primary hover:underline underline-offset-4 decoration-primary/30 transition-all">View Results</button>
-                                                    <button onClick={() => setJobToDelete(job.id)} className="text-xs font-bold uppercase tracking-widest text-slate-400 hover:text-red-500 transition-colors">Delete</button>
+                                                <div className="flex items-center justify-end gap-3 sm:gap-6">
+                                                    <button onClick={() => handleSelectJob(job)} className="text-[9px] sm:text-xs font-bold uppercase tracking-widest text-primary hover:underline underline-offset-4 decoration-primary/30 transition-all">View</button>
+                                                    <button onClick={() => setJobToDelete(job.id)} className="text-[9px] sm:text-xs font-bold uppercase tracking-widest text-slate-400 hover:text-red-500 transition-colors">Delete</button>
                                                 </div>
                                             </td>
                                         </tr>

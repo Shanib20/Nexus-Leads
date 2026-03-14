@@ -37,6 +37,13 @@ app.get('/', (req, res) => {
 });
 
 // Debug endpoint to check DB connection
+app.get('/api/time', (req: Request, res: Response) => {
+    res.json({
+        time: new Date().toISOString(),
+        timestamp: Date.now()
+    });
+});
+
 app.get('/api/debug', async (req: Request, res: Response) => {
     try {
         const result = await query('SELECT NOW()');

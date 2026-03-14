@@ -11,7 +11,8 @@ import {
   updateScheduledTime, 
   getScrapeHistory, 
   stopScrapeJob, 
-  toggleSchedulePause 
+  toggleSchedulePause,
+  getServerTime
 } from '../utils/api';
 
 type Keyword = {
@@ -56,6 +57,7 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [showInfo, setShowInfo] = useState(false);
   const [serverTime, setServerTime] = useState<string>('');
+  const [timeOffset, setTimeOffset] = useState<number>(0);
   const [configToDelete, setConfigToDelete] = useState<string | null>(null);
 
   useEffect(() => {
@@ -63,22 +65,26 @@ export default function Home() {
     fetchScheduledStatus();
     fetchRunningJobs();
     fetchHistory();
+    fetchTimeSync();
     
-    // Server time ticker
+    // Server time ticker based on synced offset
     const timeInterval = setInterval(() => {
-      setServerTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }));
+      const now = new Date();
+      const synced = new Date(now.getTime() + timeOffset);
+      setServerTime(synced.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }));
     }, 1000);
 
     const dataInterval = setInterval(() => {
       fetchRunningJobs();
       fetchHistory();
+      fetchTimeSync(); // Re-sync periodically
     }, 10000);
     
     return () => {
       clearInterval(timeInterval);
       clearInterval(dataInterval);
     };
-  }, []);
+  }, [timeOffset]);
 
   const showAlert = (message: string, type: 'success' | 'error' | 'info' = 'success') => {
     setAlert({ message, type });
@@ -113,6 +119,20 @@ export default function Home() {
       }
     } catch (e) {
       console.error(e);
+    }
+  };
+
+  const fetchTimeSync = async () => {
+    try {
+      const start = Date.now();
+      const data = await getServerTime();
+      const end = Date.now();
+      const latency = (end - start) / 2;
+      const remoteTime = new Date(data.time).getTime();
+      const offset = (remoteTime + latency) - end;
+      setTimeOffset(offset);
+    } catch (e) {
+      console.error('Time sync failed:', e);
     }
   };
 
@@ -276,10 +296,10 @@ export default function Home() {
       )}
 
       {/* Hero Section */}
-      <div className="mb-24 flex items-start justify-between">
-        <div>
+      <div className="mb-24 flex flex-col sm:flex-row items-start justify-between gap-8">
+        <div className="flex-1">
           <div className="flex items-center gap-4 mb-4">
-            <h1 className="text-4xl font-bold tracking-tighter dark:text-white uppercase">Nexus Leads</h1>
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-tighter dark:text-white uppercase">Nexus Leads</h1>
             <button 
               onClick={() => setShowInfo(true)}
               className="size-6 rounded-full border border-neutral-300 dark:border-neutral-700 flex items-center justify-center text-neutral-400 hover:text-primary hover:border-primary transition-all group"
@@ -291,7 +311,7 @@ export default function Home() {
             Scalable lead generation through intelligent outreach. Define your parameters and let our discovery engine handle the rest.
           </p>
         </div>
-        <div className="hidden sm:block text-right">
+        <div className="text-left sm:text-right w-full sm:w-auto pt-4 sm:pt-0 border-t sm:border-t-0 border-border-light dark:border-border-muted">
             <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest mb-1">Server Time</p>
             <p className="text-xl font-mono font-medium dark:text-white">{serverTime}</p>
         </div>
@@ -476,8 +496,8 @@ export default function Home() {
               <tr className="border-b border-border-light dark:border-border-muted">
                 <th className="py-4 font-bold uppercase tracking-widest text-neutral-400">Keyword / Segment</th>
                 <th className="py-4 font-bold uppercase tracking-widest text-neutral-400">Status</th>
-                <th className="py-4 font-bold uppercase tracking-widest text-neutral-400 text-right">Items Found</th>
-                <th className="py-4 font-bold uppercase tracking-widest text-neutral-400 text-right">Date</th>
+                <th className="hidden sm:table-cell py-4 font-bold uppercase tracking-widest text-neutral-400 text-right">Items Found</th>
+                <th className="hidden md:table-cell py-4 font-bold uppercase tracking-widest text-neutral-400 text-right">Date</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border-light dark:divide-border-muted">
@@ -488,15 +508,15 @@ export default function Home() {
               ) : (
                 history.map(job => (
                   <tr key={job.id}>
-                    <td className="py-6 font-medium dark:text-white uppercase tracking-tight">{job.term}</td>
-                    <td className="py-6 uppercase">
+                    <td className="py-6 font-medium dark:text-white uppercase tracking-tight text-[10px] sm:text-xs">{job.term}</td>
+                    <td className="py-6 uppercase text-[10px] sm:text-xs">
                       <span className={`inline-flex items-center gap-1.5 ${job.status === 'RUNNING' ? 'text-primary' : job.status === 'COMPLETED' ? 'text-emerald-500' : 'text-neutral-500'}`}>
                         <span className={`size-1 rounded-full ${job.status === 'RUNNING' ? 'bg-primary animate-pulse' : job.status === 'COMPLETED' ? 'bg-emerald-500' : 'bg-neutral-300'}`}></span>
                         {job.status}
                       </span>
                     </td>
-                    <td className="py-6 text-right font-mono text-neutral-500 font-bold">{job.itemCount || 0}</td>
-                    <td className="py-6 text-right text-neutral-400 font-mono tracking-tighter">{new Date(job.startedAt).toLocaleDateString()}</td>
+                    <td className="hidden sm:table-cell py-6 text-right font-mono text-neutral-500 font-bold">{job.itemCount || 0}</td>
+                    <td className="hidden md:table-cell py-6 text-right text-neutral-400 font-mono tracking-tighter">{new Date(job.startedAt).toLocaleDateString()}</td>
                   </tr>
                 ))
               )}

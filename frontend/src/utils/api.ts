@@ -127,3 +127,8 @@ export const bulkAnalyzeJob = async (jobId: string) => {
 export const downloadJobResults = (jobId: string) => {
     window.location.href = `${API_URL}/results/download/${jobId}`;
 };
+
+export const getServerTime = async () => {
+    const res = await fetch(`${API_URL}/time`);
+    return handleResponse(res);
+};

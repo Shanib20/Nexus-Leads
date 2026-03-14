@@ -14,10 +14,10 @@ const Navbar = () => {
                         <span className="material-symbols-outlined text-primary">dataset</span>
                         <span className="font-semibold text-sm tracking-tight dark:text-white uppercase tracking-widest">Nexus Leads</span>
                     </div>
-                    <nav className="hidden md:flex items-center gap-8">
+                    <nav className="flex items-center gap-4 sm:gap-8">
                         <Link 
                             href="/" 
-                            className={`text-xs font-semibold uppercase tracking-wider transition-colors ${
+                            className={`text-[10px] sm:text-xs font-semibold uppercase tracking-wider transition-colors ${
                                 pathname === '/' 
                                 ? 'text-neutral-900 dark:text-white' 
                                 : 'text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
@@ -27,7 +27,7 @@ const Navbar = () => {
                         </Link>
                         <Link 
                             href="/results" 
-                            className={`text-xs font-semibold uppercase tracking-wider transition-colors ${
+                            className={`text-[10px] sm:text-xs font-semibold uppercase tracking-wider transition-colors ${
                                 pathname === '/results' 
                                 ? 'text-neutral-900 dark:text-white' 
                                 : 'text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
